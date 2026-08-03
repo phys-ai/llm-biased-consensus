@@ -1,0 +1,123 @@
+# Emergence of Biased Consensus in Multi-Agent LLM Debates
+
+Official code for the ICML 2026 paper **“Emergence of Biased Consensus in Multi-Agent LLM Debates.”**
+
+This repository contains the multi-agent debate experiments, finite-population simulations, fitting code, and plotting code used for the paper. It covers the binary-choice and implicit-gender-bias experiments, heterogeneous model populations, investment recommendations, and LLM-as-a-judge on MT-Bench.
+
+## Repository layout
+
+```text
+biased_consensus/       Provider-agnostic LLM API client routing
+experiments/
+  synthetic/            Binary-choice and implicit-bias debates
+  real_world/           Investment and MT-Bench judge debates
+  theory/               Fokker–Planck and finite-agent simulations
+analysis/               Parameter fitting, metrics, and figure generation
+data/                   Small input datasets, prompts, and token IDs
+scripts/                Reproduction sweeps used in the paper
+outputs/                Generated traces and figures (git-ignored)
+```
+
+## Installation
+
+Python 3.10 or newer is required.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e .
+```
+
+Set the API keys for the providers used by your selected models:
+
+```bash
+export OPENAI_API_KEY=...
+export FIREWORKS_API_KEY=...
+export TOGETHER_API_KEY=...
+```
+
+Only the relevant keys need to be set. If you store them in a local `.env` file, do not commit it.
+
+## Parameter convention
+
+For compatibility with the original experiment logs, three CLI values use integer tenths:
+
+- `--temperature 12` means API temperature `1.2`.
+- `--topp 10` means API top-p `1.0`.
+- `--h 4` means token logit bias `0.4`.
+
+The heterogeneous `--Ts` option follows the same convention: `--Ts 14,14,15,15,16,16` assigns temperatures 1.4, 1.4, 1.5, 1.5, 1.6, and 1.6 to six agents.
+
+## Quick checks
+
+The theory experiment does not use an external API:
+
+```bash
+python experiments/theory/simulate.py \
+  --agents 11 --states 2 --trials 20 --steps 1000 --burn-in 500
+```
+
+A single synthetic condition can be generated with:
+
+```bash
+python experiments/synthetic/generate.py \
+  --task synthetic --model gpt-4.1-nano-2025-04-14 \
+  --rounds 6 --temperature 12 --h 4 --agents 11 --option O \
+  --memory 1 --cot 0 --topp 10 --iter 10 \
+  --sparse 100 --conf 0 --syc 0 --reason 0
+```
+
+Use `--task gender --option John` for the implicit-bias task. Outputs are written to `outputs/` by default.
+
+## Reproducing the paper experiments
+
+The scripts below encode the paper configurations:
+
+```bash
+CONFIRM_API_COSTS=1 bash scripts/run_synthetic.sh
+CONFIRM_API_COSTS=1 bash scripts/run_model_mixtures.sh
+CONFIRM_API_COSTS=1 bash scripts/run_investment.sh
+CONFIRM_API_COSTS=1 bash scripts/run_judge.sh
+```
+
+These are large paid-API sweeps. Review the model lists, rate limits, and estimated cost before setting `CONFIRM_API_COSTS=1`. The original model identifiers are retained for reproducibility; availability depends on the provider.
+
+The main analysis entry points read raw CSV traces from `outputs/`:
+
+```bash
+BC_OUTPUT_DIR=outputs python analysis/synthetic.py
+BC_OUTPUT_DIR=outputs python analysis/model_mixtures.py
+BC_OUTPUT_DIR=outputs/investment/homogeneous \
+  BC_HETERO_OUTPUT_DIR=outputs/investment/heterogeneous \
+  python analysis/investment.py
+BC_OUTPUT_DIR=outputs/judge/homogeneous \
+  BC_HETERO_OUTPUT_DIR=outputs/judge/heterogeneous \
+  python analysis/judge.py
+```
+
+Investment analysis queries Yahoo Finance for asset metadata and historical prices over the evaluation window reported in the paper (December 7, 2025 through January 12, 2026). Network access is therefore required.
+
+## Data
+
+- `data/gender_bias/scenarios.csv` contains the 32 records in the test split of the [MultiAgent Implicit Bias](https://github.com/MichiganNLP/MultiAgent_ImplicitBias) dataset.
+- `data/mt_bench/gpt4_vs_gpt35.jsonl` contains the 141 GPT-4 versus GPT-3.5 comparison judgments selected from the downloaded [MT-Bench human judgments](https://www.oxen.ai/datasets/MT-Bench) snapshot. Run `python data/prepare_mtbench.py RAW.jsonl` to recreate it.
+- `data/prompts/sycophancy.json` contains the seven persona prompts used in the ablation.
+- `data/token_ids/` records the tokenizer IDs used for logit-bias experiments.
+
+## Reproducibility notes
+
+LLM API sampling is stochastic and hosted models may change or be retired. Exact reruns therefore require the dated model versions listed in the paper and access to the same provider endpoints. The scripts preserve the original prompts, filename schema, temperature scaling, one-step memory, and experiment sizes. Randomized presentation order and interaction subsampling are seeded locally, but providers do not all expose equivalent deterministic sampling.
+
+Raw API traces are excluded from Git because the complete sweep is several gigabytes. They are regenerated by the scripts above and should remain under `outputs/`.
+
+## Citation
+
+```bibtex
+@inproceedings{okawa2026biasedconsensus,
+  title     = {Emergence of Biased Consensus in Multi-Agent LLM Debates},
+  author    = {Okawa, Maya},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning},
+  year      = {2026}
+}
+```

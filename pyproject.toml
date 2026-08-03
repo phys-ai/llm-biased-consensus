@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-biased-consensus"
+version = "0.1.0"
+description = "Code for Emergence of Biased Consensus in Multi-Agent LLM Debates"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{name = "Maya Okawa"}]
+dependencies = [
+  "curl-cffi>=0.7",
+  "matplotlib>=3.8",
+  "numpy>=1.26",
+  "openai>=1.50",
+  "pandas>=2.1",
+  "scipy>=1.11",
+  "seaborn>=0.13",
+  "tqdm>=4.66",
+  "yfinance>=0.2.40",
+]
+
+[tool.setuptools.packages.find]
+include = ["biased_consensus*"]

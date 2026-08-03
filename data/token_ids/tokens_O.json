@@ -1,0 +1,13 @@
+{
+  "deepseek-v3-0324": 49,
+  "qwen3-235b-a22b": 46,
+  "qwen3-235b-a22b-instruct-2507": 46,
+  "Meta-Llama-3.1-405B-Instruct-Turbo": 46,
+  "Meta-Llama-3.1-8B-Instruct-Turbo": 46,
+  "Mistral-Small-24B-Instruct-2501": 1079,
+  "Mistral-7B-Instruct-v0.3": 451,
+  "Meta-Llama-3.1-70B-Instruct-Turbo": 46,
+  "gpt-4.1-nano-2025-04-14": 46,
+  "gpt-4.1-2025-04-14": 46,
+  "gpt-4.1-mini-2025-04-14": 46
+}
